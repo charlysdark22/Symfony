@@ -5,8 +5,11 @@ namespace App\Controller;
 use App\Entity\Post;
 use App\Repository\PostRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
 
 #[Route('/blog')]
@@ -14,7 +17,8 @@ final class BlogController extends AbstractController
 {
     public function __construct(
         private readonly PostRepository $postRepository,
-        private readonly EntityManagerInterface $entityManager
+        private readonly EntityManagerInterface $entityManager,
+        private readonly SluggerInterface $slugger
     ) {}
 
     #[Route('/', name: 'app_blog')]
@@ -33,6 +37,7 @@ final class BlogController extends AbstractController
     }
 
     #[Route('/new', name: 'app_blog_new')]
+    #[IsGranted('ROLE_USER')]
     public function new(): Response
     {
         try {
@@ -56,6 +61,8 @@ final class BlogController extends AbstractController
                 $post = new Post();
                 $post->setTitle($postData['title']);
                 $post->setContent($postData['content']);
+                $post->setAuthor($this->getUser());
+                $post->computeSlug($this->slugger);
                 $this->entityManager->persist($post);
             }
 
