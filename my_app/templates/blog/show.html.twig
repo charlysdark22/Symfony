@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block body %}
+<style>
+    .post-wrapper { margin: 2em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
+    .post-header { margin-bottom: 2em; }
+    .post-title { color: #2c3e50; margin-bottom: 0.5em; }
+    .post-meta { color: #7f8c8d; font-size: 0.9em; }
+    .post-content { margin-top: 2em; line-height: 1.6; }
+    .back-btn { 
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #3498db;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        margin-top: 2em;
+    }
+    .back-btn:hover { background-color: #2980b9; }
+</style>
+
+<div class="post-wrapper">
+    <div class="post-header">
+        <h1 class="post-title">{{ post.title }}</h1>
+        <div class="post-meta">
+            Publicado el {{ post.createdAt|date('d/m/Y H:i') }}
+        </div>
+    </div>
+
+    <div class="post-content">
+        {{ post.content|nl2br }}
+    </div>
+
+    <a href="{{ path('app_blog') }}" class="back-btn">Volver al Blog</a>
+</div>
+{% endblock %}

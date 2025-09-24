@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bienvenido{% endblock %}
+
+{% block body %}
+<style>
+    .welcome-wrapper { 
+        margin: 1em auto; 
+        max-width: 800px; 
+        width: 95%; 
+        font: 24px/1.5 sans-serif; 
+        text-align: center;
+        padding: 2em;
+    }
+    .blog-link {
+        display: inline-block;
+        margin-top: 1em;
+        padding: 10px 20px;
+        background-color: #3498db;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 18px;
+    }
+    .blog-link:hover {
+        background-color: #2980b9;
+    }
+</style>
+
+<div class="welcome-wrapper">
+    <h1>{{ message }}</h1>
+    <p>Mi primera aplicación con Symfony</p>
+    <a href="{{ path('app_blog') }}" class="blog-link">Visitar el Blog</a>
+</div>
+{% endblock %}
