@@ -12,38 +12,68 @@ use Doctrine\ORM\EntityManagerInterface;
 #[Route('/blog')]
 final class BlogController extends AbstractController
 {
+    public function __construct(
+        private readonly PostRepository $postRepository,
+        private readonly EntityManagerInterface $entityManager
+    ) {}
+
     #[Route('/', name: 'app_blog')]
-    public function index(PostRepository $postRepository): Response
+    public function index(Request $request): Response
     {
+        $searchTerm = $request->query->get('search');
+        
+        $posts = $searchTerm 
+            ? $this->postRepository->searchPosts($searchTerm)
+            : $this->postRepository->findLatestPosts();
+
         return $this->render('blog/index.html.twig', [
-            'posts' => $postRepository->findAll(),
+            'posts' => $posts,
+            'searchTerm' => $searchTerm,
         ]);
     }
 
     #[Route('/new', name: 'app_blog_new')]
-    public function new(EntityManagerInterface $entityManager): Response
+    public function new(): Response
     {
-        // Crear algunos posts de ejemplo
-        $post1 = new Post();
-        $post1->setTitle('Mi primer post');
-        $post1->setContent('Este es el contenido de mi primer post en el blog.');
+        try {
+            // Crear algunos posts de ejemplo con contenido más interesante
+            $posts = [
+                [
+                    'title' => 'Bienvenidos a mi Blog',
+                    'content' => "¡Hola a todos! Este es mi primer post en el blog.\n\nAquí compartiré mis experiencias y aprendizajes sobre desarrollo web, especialmente con Symfony."
+                ],
+                [
+                    'title' => 'Aprendiendo Symfony',
+                    'content' => "Symfony es un framework PHP moderno y potente.\n\nAlgunas de sus características más destacadas son:\n- Arquitectura MVC\n- Sistema de bundles\n- Doctrine ORM\n- Twig templating\n- Symfony Flex"
+                ],
+                [
+                    'title' => 'Buenas Prácticas en PHP',
+                    'content' => "Es importante seguir las mejores prácticas al programar en PHP:\n\n1. Usar tipado estricto\n2. Seguir los estándares PSR\n3. Escribir pruebas unitarias\n4. Documentar el código\n5. Mantener el código limpio y DRY"
+                ]
+            ];
 
-        $post2 = new Post();
-        $post2->setTitle('Aprendiendo Symfony');
-        $post2->setContent('Symfony es un framework PHP muy potente y fácil de usar.');
+            foreach ($posts as $postData) {
+                $post = new Post();
+                $post->setTitle($postData['title']);
+                $post->setContent($postData['content']);
+                $this->entityManager->persist($post);
+            }
 
-        $entityManager->persist($post1);
-        $entityManager->persist($post2);
-        $entityManager->flush();
+            $this->entityManager->flush();
+            $this->addFlash('success', '¡Posts de ejemplo creados con éxito!');
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'Ocurrió un error al crear los posts.');
+        }
 
         return $this->redirectToRoute('app_blog');
     }
 
-    #[Route('/{id}', name: 'app_blog_show')]
+    #[Route('/{id}', name: 'app_blog_show', requirements: ['id' => '\d+'])]
     public function show(Post $post): Response
     {
         return $this->render('blog/show.html.twig', [
             'post' => $post,
+            'recentPosts' => $this->postRepository->findLatestPosts(5)
         ]);
     }
 }

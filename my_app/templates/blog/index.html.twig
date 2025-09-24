@@ -1,36 +1,90 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Blog Posts{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .blog-wrapper { margin: 2em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
+        .post-preview { 
+            margin-bottom: 2em; 
+            padding: 1.5em; 
+            border: 1px solid #ddd; 
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .post-preview:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .post-title { 
+            color: #2c3e50; 
+            text-decoration: none;
+            font-size: 1.5em;
+        }
+        .post-title:hover { color: #3498db; }
+        .post-meta { color: #7f8c8d; font-size: 0.9em; margin-top: 0.5em; }
+        .post-excerpt {
+            color: #666;
+            margin-top: 1em;
+            line-height: 1.6;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+            margin: 0.5em;
+        }
+        .button-green { background-color: #2ecc71; }
+        .button-green:hover { background-color: #27ae60; }
+        .button-blue { background-color: #3498db; }
+        .button-blue:hover { background-color: #2980b9; }
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            margin: 1em 0;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        .flash-message {
+            padding: 1em;
+            margin-bottom: 1em;
+            border-radius: 6px;
+        }
+        .flash-success { background-color: #d4edda; color: #155724; }
+        .flash-error { background-color: #f8d7da; color: #721c24; }
+    </style>
+{% endblock %}
 
 {% block body %}
-<style>
-    .blog-wrapper { margin: 2em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .post-preview { margin-bottom: 2em; padding: 1em; border: 1px solid #ddd; border-radius: 4px; }
-    .post-title { color: #2c3e50; text-decoration: none; }
-    .post-title:hover { color: #3498db; }
-    .post-meta { color: #7f8c8d; font-size: 0.9em; margin-top: 0.5em; }
-    .new-post-btn { 
-        display: inline-block;
-        padding: 10px 20px;
-        background-color: #2ecc71;
-        color: white;
-        text-decoration: none;
-        border-radius: 4px;
-        margin-bottom: 1em;
-    }
-    .new-post-btn:hover { background-color: #27ae60; }
-</style>
-
 <div class="blog-wrapper">
     <h1>Blog Posts</h1>
     
-    <a href="{{ path('app_blog_new') }}" class="new-post-btn">Crear Posts de Ejemplo</a>
+    <div class="actions">
+        <a href="{{ path('app_blog_new') }}" class="button button-green">Crear Posts de Ejemplo</a>
+        <a href="{{ path('app_home') }}" class="button button-blue">Volver al Inicio</a>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="flash-message flash-{{ label }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <form method="get" action="{{ path('app_blog') }}">
+        <input type="search" name="search" placeholder="Buscar posts..." class="search-box" 
+               value="{{ searchTerm|default('') }}">
+    </form>
 
     {% if posts is empty %}
-        <p>No hay posts publicados todavía.</p>
+        <p>No hay posts publicados que coincidan con tu búsqueda.</p>
     {% else %}
         {% for post in posts %}
-            <div class="post-preview">
+            <article class="post-preview">
                 <h2>
                     <a href="{{ path('app_blog_show', {id: post.id}) }}" class="post-title">
                         {{ post.title }}
@@ -39,8 +93,12 @@
                 <div class="post-meta">
                     Publicado el {{ post.createdAt|date('d/m/Y H:i') }}
                 </div>
-            </div>
+                <div class="post-excerpt">
+                    {{ post.content|striptags|slice(0, 150) }}...
+                </div>
+            </article>
         {% endfor %}
     {% endif %}
 </div>
+{% endblock %}
 {% endblock %}
